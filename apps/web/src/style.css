@@ -888,3 +888,17 @@ p[role="alert"]:not(:empty) {
     padding: 7px;
   }
 }
+.club-button-sm {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+.club-button.destructive {
+  background: #a54332;
+  color: white;
+}
+.balance-chart {
+  width: 100%;
+  min-width: 0;
+  min-height: 190px;
+  margin-top: 12px;
+}

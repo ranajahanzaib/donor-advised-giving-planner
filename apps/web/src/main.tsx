@@ -1,4 +1,4 @@
-import React, { useState, Suspense } from "react";
+import React, { useState, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -58,7 +58,11 @@ import {
   type Status,
 } from "../../../packages/grant-engine";
 import "./style.css";
+import { Button } from "../../../packages/ui/button";
+import { Input } from "../../../packages/ui/input";
+import { motion, MotionConfig } from "motion/react";
 import { sponsors as sponsorDirectory } from "../../../packages/domain/sponsors";
+const BalanceChart = lazy(() => import("./BalanceChart"));
 const nav = [
   ["/dashboard", "Overview", LayoutDashboard],
   ["/discover", "Discover", Compass],
@@ -84,13 +88,13 @@ function Brand() {
 function Theme() {
   const s = useStore();
   return (
-    <button
+    <Button
       className="iconbtn"
       aria-label="Toggle color theme"
       onClick={() => update({ theme: s.theme === "light" ? "dark" : "light" })}
     >
       {s.theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
-    </button>
+    </Button>
   );
 }
 function Landing() {
@@ -217,7 +221,7 @@ function Preview() {
       )}
       <label>
         Monthly budget{" "}
-        <input
+        <Input
           type="range"
           min="100"
           max="5000"
@@ -252,13 +256,13 @@ function Shell() {
       </aside>
       <div className="workspace">
         <header className="worktop">
-          <button
+          <Button
             className="iconbtn mobile"
             onClick={() => setOpen(!open)}
             aria-label="Toggle navigation"
           >
             {open ? <X /> : <Menu />}
-          </button>
+          </Button>
           <span>Giving workspace</span>
           <div className="row">
             <span className="tag">Local workspace</span>
@@ -403,9 +407,9 @@ function Dashboard() {
         <Link className="button secondary" to="/discover">
           Find charities
         </Link>
-        <button className="button secondary" onClick={() => exportFile("csv")}>
+        <Button className="button secondary" onClick={() => exportFile("csv")}>
           <Download size={16} /> Export grants
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -424,36 +428,16 @@ function Timeline() {
       .reduce((a, g) => a + g.cents, 0);
     return Math.max(0, bal);
   });
-  const max = Math.max(s.balance, 1);
-  const line = points
-    .map((v, i) => `${20 + i * 48},${150 - (v / max) * 125}`)
-    .join(" ");
   return (
     <>
-      <svg
-        viewBox="0 0 570 175"
-        className="chart"
-        role="img"
-        aria-label="Projected monthly balance"
-      >
-        <path
-          d="M20 25 H548 M20 87 H548 M20 150 H548"
-          stroke="var(--border)"
-          fill="none"
+      <Suspense fallback={<div className="balance-chart">Loading chart…</div>}>
+        <BalanceChart
+          points={points.map((balance, i) => ({
+            balance,
+            month: addMonths(today(), i).slice(0, 7),
+          }))}
         />
-        <polygon
-          points={`20,150 ${line} 548,150`}
-          fill="#82a787"
-          opacity=".18"
-        />
-        <polyline
-          points={line}
-          fill="none"
-          stroke="var(--primary)"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-      </svg>
+      </Suspense>
       <div className="chartlabels">
         <span>{today().slice(0, 7)}</span>
         <span>{addMonths(today(), 11).slice(0, 7)}</span>
@@ -484,12 +468,12 @@ function CauseBar() {
     <>
       <div className="bar">
         {arr.map(([c, v], i) => (
-          <span
+          <motion.span
             key={c}
-            style={{
-              width: (v / total) * 100 + "%",
-              background: colors[i % 4],
-            }}
+            initial={false}
+            animate={{ width: (v / total) * 100 + "%" }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            style={{ background: colors[i % 4] }}
           />
         ))}
       </div>
@@ -559,7 +543,7 @@ function Discover() {
       <div className="filters">
         <label>
           Search name or EIN
-          <input
+          <Input
             value={q}
             onChange={(e) => {
               Q(e.target.value);
@@ -585,7 +569,7 @@ function Discover() {
         </label>
         <label>
           Registered state
-          <input
+          <Input
             maxLength={2}
             value={state}
             onChange={(e) => {
@@ -595,7 +579,7 @@ function Discover() {
             placeholder="CA"
           />
         </label>
-        <button
+        <Button
           className="secondary"
           onClick={() => {
             R((rotation + 12) % Math.max(1, total));
@@ -603,7 +587,7 @@ function Discover() {
           }}
         >
           Rotate results
-        </button>
+        </Button>
       </div>
       <p>{total} records · Registered address may differ from service area.</p>
       <div className="directory">
@@ -618,7 +602,7 @@ function Discover() {
               <Link className="textlink" to={"/charities/" + c.ein}>
                 View profile <ArrowRight size={15} />
               </Link>
-              <button
+              <Button
                 className="iconbtn"
                 aria-label={
                   s.saved.includes(c.ein) ? "Unsave charity" : "Save charity"
@@ -635,19 +619,19 @@ function Discover() {
                   fill={s.saved.includes(c.ein) ? "currentColor" : "none"}
                   size={18}
                 />
-              </button>
+              </Button>
             </div>
           </article>
         ))}
       </div>
       <div className="actions">
-        <button disabled={!page} onClick={() => P(page - 1)}>
+        <Button disabled={!page} onClick={() => P(page - 1)}>
           Previous
-        </button>
+        </Button>
         <span>Page {page + 1}</span>
-        <button disabled={(page + 1) * 12 >= total} onClick={() => P(page + 1)}>
+        <Button disabled={(page + 1) * 12 >= total} onClick={() => P(page + 1)}>
           Next
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -706,7 +690,7 @@ function Detail() {
           {m.reasons.join(" · ") || "No matching cause preference recorded."}
         </p>
         <div className="actions">
-          <button
+          <Button
             onClick={() =>
               update({
                 saved: s.saved.includes(c.ein)
@@ -716,8 +700,8 @@ function Detail() {
             }
           >
             {s.saved.includes(c.ein) ? "Unsave" : "Save charity"}
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => {
               if (!s.selected.includes(c.ein))
                 update({ selected: [...s.selected, c.ein] });
@@ -727,8 +711,8 @@ function Detail() {
             }}
           >
             <Plus size={16} /> Select for plan
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => {
               void navigator.clipboard
                 .writeText(c.ein)
@@ -737,7 +721,7 @@ function Detail() {
             }}
           >
             <Copy size={16} /> Copy EIN
-          </button>
+          </Button>
           <Link to="/plan">Open plan</Link>
         </div>
         <p role="status">{msg}</p>
@@ -931,7 +915,7 @@ function Onboarding() {
             </label>
             <label>
               Reported balance (USD)
-              <input
+              <Input
                 type="number"
                 min="0"
                 value={balance}
@@ -940,7 +924,7 @@ function Onboarding() {
             </label>
             <label>
               Balance as of
-              <input
+              <Input
                 type="date"
                 value={date}
                 onChange={(e) => D(e.target.value)}
@@ -967,7 +951,7 @@ function Onboarding() {
             {mode !== "Full balance" && (
               <label>
                 {mode === "Percentage" ? "Percentage" : "Amount (USD)"}
-                <input
+                <Input
                   type="number"
                   min="0"
                   value={goal}
@@ -981,7 +965,7 @@ function Onboarding() {
           <div className="choices">
             {opts.map((c) => (
               <label key={c}>
-                <input
+                <Input
                   type="checkbox"
                   checked={interests.includes(c)}
                   onChange={() =>
@@ -1016,7 +1000,7 @@ function Onboarding() {
               geo === "Selected city or state") && (
               <label>
                 Registered city or state
-                <input
+                <Input
                   value={location}
                   onChange={(e) => L(e.target.value)}
                   placeholder="City or state code"
@@ -1032,7 +1016,7 @@ function Onboarding() {
         {step === 4 && (
           <>
             <label className="locklabel">
-              <input
+              <Input
                 type="checkbox"
                 checked={small}
                 onChange={(e) => Small(e.target.checked)}
@@ -1040,7 +1024,7 @@ function Onboarding() {
               Prefer smaller reported revenue
             </label>
             <label className="locklabel">
-              <input
+              <Input
                 type="checkbox"
                 checked={multiple}
                 onChange={(e) => Multiple(e.target.checked)}
@@ -1059,7 +1043,7 @@ function Onboarding() {
             </label>
             <label>
               Reserve (USD)
-              <input
+              <Input
                 type="number"
                 value={reserve}
                 onChange={(e) => V(e.target.value)}
@@ -1086,7 +1070,7 @@ function Onboarding() {
         )}
         <p role="alert">{error}</p>
         <div className="actions">
-          <button
+          <Button
             disabled={!step}
             className="secondary"
             onClick={() => {
@@ -1095,10 +1079,10 @@ function Onboarding() {
             }}
           >
             Back
-          </button>
-          <button onClick={next}>
+          </Button>
+          <Button onClick={next}>
             {step === 5 ? "Create plan" : "Continue"} <ArrowRight size={16} />
-          </button>
+          </Button>
         </div>
       </section>
     </>
@@ -1201,7 +1185,7 @@ function Planner() {
                 </option>
               ))}
             </select>
-            <button
+            <Button
               disabled={!ein}
               onClick={() => {
                 R([
@@ -1220,13 +1204,13 @@ function Planner() {
               }}
             >
               <Plus size={16} /> Add
-            </button>
+            </Button>
           </div>
           {rules.map((r, i) => (
             <article className="rule" key={r.id}>
               <div className="row">
                 <h3>{charities.find((c) => c.ein === r.ein)?.name}</h3>
-                <button
+                <Button
                   className="iconbtn"
                   aria-label="Remove recipient"
                   onClick={() => {
@@ -1235,10 +1219,10 @@ function Planner() {
                   }}
                 >
                   <X size={16} />
-                </button>
+                </Button>
               </div>
               <label className="locklabel">
-                <input
+                <Input
                   type="checkbox"
                   checked={locked.includes(r.id)}
                   onChange={(e) =>
@@ -1254,7 +1238,7 @@ function Planner() {
               <div className="fieldgrid">
                 <label>
                   Amount per grant ($)
-                  <input
+                  <Input
                     type="number"
                     min=".01"
                     step=".01"
@@ -1279,7 +1263,7 @@ function Planner() {
                 </label>
                 <label>
                   Start
-                  <input
+                  <Input
                     type="date"
                     value={r.start}
                     onChange={(e) => change(i, { start: e.target.value })}
@@ -1287,7 +1271,7 @@ function Planner() {
                 </label>
                 <label>
                   End
-                  <input
+                  <Input
                     type="date"
                     value={r.end}
                     onChange={(e) => change(i, { end: e.target.value })}
@@ -1297,10 +1281,10 @@ function Planner() {
             </article>
           ))}
           <div className="actions">
-            <button className="secondary" onClick={distribute}>
+            <Button className="secondary" onClick={distribute}>
               Distribute goal
-            </button>
-            <button
+            </Button>
+            <Button
               className="secondary"
               onClick={() => {
                 localStorage.setItem("grant-out-draft", JSON.stringify(rules));
@@ -1308,8 +1292,8 @@ function Planner() {
               }}
             >
               Save draft
-            </button>
-            <button
+            </Button>
+            <Button
               className="secondary"
               onClick={() => {
                 Alt(rules.map((r) => ({ ...r })));
@@ -1317,8 +1301,8 @@ function Planner() {
               }}
             >
               Capture alternative
-            </button>
-            <button
+            </Button>
+            <Button
               className="secondary"
               onClick={() => {
                 if (rules.length) {
@@ -1332,8 +1316,8 @@ function Planner() {
               }}
             >
               Equalize amounts
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => {
                 try {
                   setRules(rules);
@@ -1346,7 +1330,7 @@ function Planner() {
               }}
             >
               Activate plan
-            </button>
+            </Button>
           </div>
           <p role="status">{saved ? "Plan activated." : message}</p>
           {alternative && (
@@ -1357,7 +1341,7 @@ function Planner() {
                 {money(generate(alternative).reduce((a, g) => a + g.cents, 0))}{" "}
                 · Current total {money(total)}
               </p>
-              <button
+              <Button
                 className="secondary"
                 onClick={() => {
                   R(alternative);
@@ -1366,7 +1350,7 @@ function Planner() {
                 }}
               >
                 Swap plans
-              </button>
+              </Button>
             </div>
           )}
           <p role="alert">{err}</p>
@@ -1459,7 +1443,7 @@ function Calendar({ history = false }: { history?: boolean }) {
         </label>
         <label>
           Period
-          <input
+          <Input
             type="month"
             value={month}
             onChange={(e) => M(e.target.value)}
@@ -1474,24 +1458,24 @@ function Calendar({ history = false }: { history?: boolean }) {
             ))}
           </select>
         </label>
-        <button className="secondary" onClick={() => exportFile("ics")}>
+        <Button className="secondary" onClick={() => exportFile("ics")}>
           Export ICS
-        </button>
-        <button className="secondary" onClick={() => exportFile("csv")}>
+        </Button>
+        <Button className="secondary" onClick={() => exportFile("csv")}>
           Export CSV
-        </button>
+        </Button>
       </div>
       {grant && (
         <section className="panel formpanel">
           <div className="row">
             <h2>Review recommendation</h2>
-            <button
+            <Button
               className="iconbtn"
               onClick={() => S("")}
               aria-label="Close review"
             >
               <X />
-            </button>
+            </Button>
           </div>
           <h3>{c?.name}</h3>
           <p>
@@ -1509,7 +1493,7 @@ function Calendar({ history = false }: { history?: boolean }) {
             your sponsor’s requirements.
           </p>
           <div className="actions">
-            <button
+            <Button
               onClick={() => {
                 const url = sponsors[s.sponsor];
                 if (url) window.open(url, "_blank", "noopener,noreferrer");
@@ -1517,8 +1501,8 @@ function Calendar({ history = false }: { history?: boolean }) {
               }}
             >
               Open sponsor website <ExternalLink size={15} />
-            </button>
-            <button
+            </Button>
+            <Button
               className="secondary"
               onClick={() => {
                 void navigator.clipboard
@@ -1529,7 +1513,7 @@ function Calendar({ history = false }: { history?: boolean }) {
               }}
             >
               Copy recommendation
-            </button>
+            </Button>
           </div>
           <label>
             Reported status
@@ -1544,7 +1528,7 @@ function Calendar({ history = false }: { history?: boolean }) {
           </label>
           <label>
             Scheduled date
-            <input
+            <Input
               type="date"
               value={date || grant.date}
               onChange={(e) => D(e.target.value)}
@@ -1552,13 +1536,13 @@ function Calendar({ history = false }: { history?: boolean }) {
           </label>
           <label>
             Notes
-            <input
+            <Input
               value={note}
               onChange={(e) => N(e.target.value)}
               placeholder={grant.notes || "Optional"}
             />
           </label>
-          <button
+          <Button
             onClick={() => {
               if (date && !["planned"].includes(grant.status)) {
                 E("Only planned grants can be rescheduled.");
@@ -1582,7 +1566,7 @@ function Calendar({ history = false }: { history?: boolean }) {
             }}
           >
             Save record
-          </button>
+          </Button>
           <p role="alert">{error}</p>
         </section>
       )}
@@ -1598,7 +1582,7 @@ function Calendar({ history = false }: { history?: boolean }) {
                 </small>
               </div>
               <b>{money(g.cents)}</b>
-              <button
+              <Button
                 className="secondary"
                 onClick={() => {
                   S(g.id);
@@ -1609,7 +1593,7 @@ function Calendar({ history = false }: { history?: boolean }) {
                 }}
               >
                 Review
-              </button>
+              </Button>
             </div>
           ))
         ) : (
@@ -1799,7 +1783,7 @@ function Reminders() {
                   {g.date} · {money(g.cents)}
                 </small>
               </div>
-              <button
+              <Button
                 className="secondary"
                 onClick={() =>
                   update({
@@ -1816,8 +1800,8 @@ function Reminders() {
                 }
               >
                 Snooze
-              </button>
-              <button
+              </Button>
+              <Button
                 className="secondary"
                 onClick={() =>
                   update({
@@ -1826,7 +1810,7 @@ function Reminders() {
                 }
               >
                 Dismiss
-              </button>
+              </Button>
             </div>
           ))
         ) : (
@@ -1854,7 +1838,7 @@ function SettingsPage() {
         <h2>Reported fund</h2>
         <label>
           Balance (USD)
-          <input
+          <Input
             type="number"
             min="0"
             value={b}
@@ -1863,11 +1847,11 @@ function SettingsPage() {
         </label>
         <label>
           Balance as of
-          <input type="date" value={d} onChange={(e) => D(e.target.value)} />
+          <Input type="date" value={d} onChange={(e) => D(e.target.value)} />
         </label>
         <label>
           Reserve (USD)
-          <input
+          <Input
             type="number"
             min="0"
             value={r}
@@ -1885,7 +1869,7 @@ function SettingsPage() {
             ))}
           </select>
         </label>
-        <button
+        <Button
           onClick={() => {
             try {
               const balance = cents(+b),
@@ -1906,33 +1890,33 @@ function SettingsPage() {
           }}
         >
           Save balance
-        </button>
+        </Button>
         <p role="status">{err}</p>
       </section>
       <AccountPanel />
       <section className="panel">
         <h2>Workspace data</h2>
         <div className="actions">
-          <button className="secondary" onClick={() => exportFile("json")}>
+          <Button className="secondary" onClick={() => exportFile("json")}>
             Export personal data
-          </button>
-          <button className="secondary" onClick={() => exportFile("csv")}>
+          </Button>
+          <Button className="secondary" onClick={() => exportFile("csv")}>
             Export CSV
-          </button>
-          <button className="secondary" onClick={() => exportFile("ics")}>
+          </Button>
+          <Button className="secondary" onClick={() => exportFile("ics")}>
             Export calendar
-          </button>
-          <button className="secondary" onClick={() => exportFile("print")}>
+          </Button>
+          <Button className="secondary" onClick={() => exportFile("print")}>
             Print plan
-          </button>
-          <button
+          </Button>
+          <Button
             className="secondary"
             onClick={() => {
               if (confirm("Replace all local records with the demo?")) reset();
             }}
           >
             <RotateCcw size={16} /> Reset demo
-          </button>
+          </Button>
         </div>
         <p>
           Guest data is stored in this browser. Exports are planning records and
@@ -2003,7 +1987,7 @@ function AccountPanel() {
         <>
           <p>Signed in as {user}</p>
           <div className="actions">
-            <button
+            <Button
               onClick={async () => {
                 if (!confirm("Upload this local workspace to your account?"))
                   return;
@@ -2021,8 +2005,8 @@ function AccountPanel() {
               }}
             >
               Upload local workspace
-            </button>
-            <button
+            </Button>
+            <Button
               className="secondary"
               onClick={async () => {
                 if (
@@ -2051,8 +2035,8 @@ function AccountPanel() {
               }}
             >
               Load account workspace
-            </button>
-            <button
+            </Button>
+            <Button
               className="secondary"
               onClick={async () => {
                 try {
@@ -2066,8 +2050,8 @@ function AccountPanel() {
               }}
             >
               Sign out
-            </button>
-            <button
+            </Button>
+            <Button
               className="secondary"
               onClick={async () => {
                 if (
@@ -2086,14 +2070,14 @@ function AccountPanel() {
               }}
             >
               Delete account
-            </button>
+            </Button>
           </div>
         </>
       ) : (
         <>
           <label>
             Name for new account
-            <input
+            <Input
               value={name}
               onChange={(e) => N(e.target.value)}
               autoComplete="name"
@@ -2101,7 +2085,7 @@ function AccountPanel() {
           </label>
           <label>
             Email
-            <input
+            <Input
               type="email"
               value={email}
               onChange={(e) => F(e.target.value)}
@@ -2110,7 +2094,7 @@ function AccountPanel() {
           </label>
           <label>
             Password
-            <input
+            <Input
               type="password"
               value={password}
               onChange={(e) => P(e.target.value)}
@@ -2118,10 +2102,10 @@ function AccountPanel() {
             />
           </label>
           <div className="actions">
-            <button onClick={() => void sign(false)}>Sign in</button>
-            <button className="secondary" onClick={() => void sign(true)}>
+            <Button onClick={() => void sign(false)}>Sign in</Button>
+            <Button className="secondary" onClick={() => void sign(true)}>
               Create account
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -2208,8 +2192,10 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={client}>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </MotionConfig>
   </QueryClientProvider>,
 );
