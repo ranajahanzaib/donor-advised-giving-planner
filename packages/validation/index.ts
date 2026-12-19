@@ -29,6 +29,11 @@ export const workspaceSchema = z.object({
   reserve: amount,
   goal: amount,
   sponsor: z.string().max(100),
+  nickname: z.string().max(100).optional(),
+  minimumGrant: amount.optional(),
+  geography: z.string().max(100).optional(),
+  preferSmall: z.boolean().optional(),
+  revenueCeiling: amount.optional(),
   interests: z.array(z.string().max(100)).max(30),
   selected: z.array(z.string().regex(/^\d{9}$/)).max(100),
   rules: z.array(ruleSchema).max(100),
@@ -50,6 +55,7 @@ export const workspaceSchema = z.object({
           "cancelled",
         ]),
         notes: z.string().max(2000).optional(),
+        disbursedOn: dateSchema.optional(),
       }),
     )
     .max(10000),
@@ -57,5 +63,23 @@ export const workspaceSchema = z.object({
   theme: z.enum(["light", "dark"]),
   offset: z.number(),
   notifications: z.record(z.string(), z.string()),
+  reminderPreferences: z
+    .object({
+      enabled: z.boolean(),
+      emailEnabled: z.boolean().optional(),
+      daysBefore: z.number().int().min(0).max(90),
+      timeZone: z
+        .string()
+        .max(100)
+        .refine((z) => {
+          try {
+            new Intl.DateTimeFormat("en-US", { timeZone: z });
+            return true;
+          } catch {
+            return false;
+          }
+        }),
+    })
+    .optional(),
   onboarded: z.boolean(),
 });

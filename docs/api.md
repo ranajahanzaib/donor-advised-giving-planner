@@ -24,3 +24,5 @@ Authenticated endpoints include:
 - DELETE /account
 
 The current account and plan identifier is `primary`. Requests use JSON. Validation errors return 400, unauthenticated requests 401, conflicts 409, and rate limits 429. Workspace writes require the current revision. See validation schemas in `packages/validation`.
+
+The generated specification is available at `/api/openapi.json`. Directory filters include city, minRevenue, maxRevenue, financial and evidence. The public `/api/v1/features` endpoint reports whether email is configured.

@@ -12,7 +12,10 @@
     "db:migrate": "wrangler d1 migrations apply grant-out --local",
     "db:seed": "tsx scripts/seed.ts",
     "data:import": "tsx scripts/import.ts",
-    "deploy": "pnpm build && wrangler deploy"
+    "deploy": "pnpm build && wrangler deploy",
+    "evidence:import": "tsx scripts/import-evidence.ts",
+    "filings:import": "tsx scripts/import-filings.ts",
+    "test:integration": "vitest run tests/integration"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -22,6 +25,7 @@
     "cn": "^0.5.2",
     "csv-parse": "^7.0.3",
     "drizzle-orm": "^0.45.4",
+    "fast-xml-parser": "^5.12.1",
     "hono": "^5.0.3",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",

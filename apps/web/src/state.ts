@@ -1,3 +1,4 @@
+import type { ReminderPreferences } from "../../../packages/domain/reminders";
 import { useSyncExternalStore } from "react";
 import { charities } from "../../../packages/charity-matcher";
 import {
@@ -14,6 +15,11 @@ export interface State {
   reserve: number;
   goal: number;
   sponsor: string;
+  nickname?: string;
+  minimumGrant?: number;
+  geography?: string;
+  preferSmall?: boolean;
+  revenueCeiling?: number;
   interests: string[];
   selected: string[];
   rules: Rule[];
@@ -22,6 +28,7 @@ export interface State {
   theme: "light" | "dark";
   offset: number;
   notifications: Record<string, string>;
+  reminderPreferences?: ReminderPreferences;
   onboarded: boolean;
 }
 export const today = () => new Date().toISOString().slice(0, 10);
@@ -83,7 +90,9 @@ export function update(p: Partial<State>) {
   listeners.forEach((f) => f());
 }
 export function reset() {
-  update(demo());
+  state = demo();
+  localStorage.setItem(key, JSON.stringify(state));
+  listeners.forEach((f) => f());
 }
 export function get() {
   return state;

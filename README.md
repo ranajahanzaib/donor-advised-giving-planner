@@ -10,11 +10,11 @@ Grant-Out Club is an independent planning application. DAF sponsors retain contr
 
 - Guest workspace with local persistence and a resettable example plan.
 - Guided setup, recurring schedules, allocation editing, draft saving, and balance reconciliation.
-- Searchable IRS EO BMF sample and a staged snapshot importer.
+- Searchable IRS EO BMF sample, staged snapshot imports, and optional Publication 78, revocation, and Form 990 imports.
 - Calendar, manual grant status records, sponsor handoff, and giving summary.
 - CSV, JSON, ICS, and printable views.
 - Optional email/password accounts with explicit workspace upload and download.
-- In-app reminders and scheduled Worker notification generation.
+- In-app reminders, scheduled Worker notification generation, and optional opt-in email delivery.
 - Responsive light and dark themes.
 
 ![Giving overview](docs/screenshots/dashboard.png)
@@ -67,6 +67,8 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
+For Worker integration tests, run a migrated local Worker and set `TEST_WORKER_URL=http://localhost:8787 pnpm test:integration`.
+
 Browser tests run against Vite on port 4175 in desktop and mobile Chromium profiles. Set `PLAYWRIGHT_CHROMIUM_PATH` to use an existing Chromium executable.
 
 ## Deployment
@@ -75,6 +77,6 @@ Create a D1 database, replace the placeholder database ID in `wrangler.jsonc`, s
 
 ## Limitations
 
-The bundled directory is a 104-record California sample. Import a current IRS snapshot for broader coverage. EO BMF records alone do not establish current grant eligibility. Publication 78 and revocation files require separate review and are not yet joined automatically. Financial fields may be missing or stale. The application does not claim sponsor approval.
+The bundled directory is a 104-record California sample. Import a current IRS snapshot for broader coverage. EO BMF records alone do not establish current grant eligibility. Publication 78, revocation, and Form 990 imports are optional operator tasks. Financial fields may be missing or stale. The application does not claim sponsor approval.
 
-Guest data remains in browser storage and can be lost when browser data is cleared. Account synchronization is explicit and detects conflicting revisions. Email delivery is not configured. In-app guest reminders require the workspace to be open. Worker reminders are generated for uploaded account workspaces. A production security and accessibility review is recommended before public launch.
+Guest data remains in browser storage and can be lost when browser data is cleared. Account synchronization is explicit and detects conflicting revisions. Email delivery is optional and requires provider configuration and verified, opted-in accounts. In-app guest reminders require the workspace to be open. Worker reminders are generated for uploaded account workspaces. A production security and accessibility review is recommended before public launch.

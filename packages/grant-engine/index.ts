@@ -23,6 +23,7 @@ export interface Grant {
   frequency: Frequency;
   status: Status;
   notes?: string;
+  disbursedOn?: string;
 }
 export function money(c: number) {
   return new Intl.NumberFormat("en-US", {
@@ -124,7 +125,9 @@ export function reconcile(
     (g) => !["skipped", "cancelled"].includes(g.status),
   );
   const spent = active
-    .filter((g) => g.status === "disbursed" && g.date > snapshot)
+    .filter(
+      (g) => g.status === "disbursed" && (g.disbursedOn || g.date) > snapshot,
+    )
     .reduce((s, g) => s + g.cents, 0);
   const pending = active
     .filter((g) => g.status !== "disbursed")
