@@ -1,64 +1,80 @@
-# Project Title
+# Grant-Out Club
 
-[![GitHub license](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE) [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](./CONTRIBUTING.md)
+A private, local-first giving planner for US donor-advised fund holders. Report a balance, explore public charity records, schedule recommendations, and record outcomes yourself.
 
-One-line description of what this project does and who it's for.
+Grant-Out Club is an independent planning application. DAF sponsors retain control of contributed assets and determine whether recommendations can be approved. The application never moves money, collects sponsor credentials, submits grants, or calculates tax deductions.
+
+![Landing page](docs/screenshots/landing.png)
 
 ## Features
 
-- Feature one
-- Feature two
-- Feature three
+- Guest workspace with local persistence and a resettable example plan.
+- Guided setup, recurring schedules, allocation editing, draft saving, and balance reconciliation.
+- Searchable IRS EO BMF sample and a staged snapshot importer.
+- Calendar, manual grant status records, sponsor handoff, and giving summary.
+- CSV, JSON, ICS, and printable views.
+- Optional email/password accounts with explicit workspace upload and download.
+- In-app reminders and scheduled Worker notification generation.
+- Responsive light and dark themes.
 
-## Getting Started
+![Giving overview](docs/screenshots/dashboard.png)
 
-### Prerequisites
+## Local development
 
-List anything the user needs to have installed before they can use this project.
+Requirements are Node.js 22 or later and pnpm 10.
 
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/username/repo-name.git
-cd repo-name
-
-# Install dependencies
-# add your install command here
+```sh
+pnpm install --frozen-lockfile
+pnpm db:migrate
+pnpm db:seed
+pnpm exec wrangler d1 execute grant-out --local --file=/tmp/grant-out-seed.sql
+pnpm dev
 ```
 
-### Usage
+Open the Vite URL printed in the terminal. The guest experience works without a Worker or external credentials. To enable account sync and the API, copy `.dev.vars.example` to `.dev.vars`, replace the secret with at least 32 random characters, and run the Worker in a second terminal.
 
-```bash
-# Add your run command here
+```sh
+pnpm exec wrangler dev --port 8787
 ```
 
-## Contributing
+Vite proxies API requests to port 8787. Alternatively, run `pnpm build` followed by Wrangler to serve the built application and API together at port 8787. Local secrets and Wrangler state are ignored by Git.
 
-We'd love to accept your patches and contributions to this project. There are just a few guidelines you need to follow.
+## Architecture
 
-### [Code of Conduct](./CODE_OF_CONDUCT.md)
+```text
+React workspace ── localStorage
+       │ explicit account sync
+       ▼
+Cloudflare Worker / Hono ── Better Auth
+       │                     │
+       └──────── D1 ──────────┘
+                 │
+         staged IRS snapshots
+                 │
+         scheduled reminders
+```
 
-This project follows the [Contributor Covenant](https://www.contributor-covenant.org/) as its Code of Conduct, and we expect all project participants to adhere to it. Kindly read the [full guide](./CODE_OF_CONDUCT.md) to understand what actions will not be tolerated.
+Shared packages contain the planning engine, matching logic, validation, database schema and sponsor directory. The browser uses the same scheduling code as the Worker. See [architecture](docs/architecture.md), [planning](docs/grant-engine.md), [data sources](docs/data-sources.md), [privacy](docs/privacy.md), [API](docs/api.md), and [deployment](docs/deployment.md).
 
-### [Contributing Guide](./CONTRIBUTING.md)
+## Checks
 
-Read our [contributing guide](./CONTRIBUTING.md) to learn about our development process, how to propose bug fixes and improvements, and how to build and test your changes to the project.
+```sh
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
 
-### Issues
+Browser tests run against Vite on port 4175 in desktop and mobile Chromium profiles. Set `PLAYWRIGHT_CHROMIUM_PATH` to use an existing Chromium executable.
 
-Feel free to submit issues and enhancement requests. Use the template provided when creating an issue to ensure your request is clear and actionable.
+## Deployment
 
-See the open issues for a complete list of proposed features (and known issues).
+Create a D1 database, replace the placeholder database ID in `wrangler.jsonc`, set the authentication secret and public URL, apply migrations, and deploy. See [deployment](docs/deployment.md) for commands and rollback guidance.
 
-## License & Custom Work
+## Limitations
 
-[![Hire me](https://img.shields.io/badge/Open%20to%20work-work%40withrana.com-brightgreen)](mailto:work@withrana.com) [![LinkedIn](https://img.shields.io/badge/LinkedIn-workwithrana-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/workwithrana)
-[![Upwork](https://img.shields.io/badge/Upwork-Hire%20Me-14A800?style=flat&logo=upwork&logoColor=white)](https://www.upwork.com/freelancers/~01bbcf6edb91a8df5f)
-[![Contra](https://img.shields.io/badge/Contra-Hire%20Me-000000?style=flat)](https://contra.com/ranajahanzaib/)
+The bundled directory is a 104-record California sample. Import a current IRS snapshot for broader coverage. EO BMF records alone do not establish current grant eligibility. Publication 78 and revocation files require separate review and are not yet joined automatically. Financial fields may be missing or stale. The application does not claim sponsor approval.
 
-**License:** MIT, see [LICENSE](LICENSE). Free for personal, academic, and commercial use.
-
-**Author:** Rana Jahanzaib
-
-**Need this built for your stack?** Email me what you're working on: work@withrana.com
+Guest data remains in browser storage and can be lost when browser data is cleared. Account synchronization is explicit and detects conflicting revisions. Email delivery is not configured. In-app guest reminders require the workspace to be open. Worker reminders are generated for uploaded account workspaces. A production security and accessibility review is recommended before public launch.
