@@ -21,7 +21,7 @@ Each import replaces the complete active directory. Supply the desired complete 
 
 Matching uses NTEE cause and registered location. Smaller organization preference uses known revenue only. Matching does not measure impact, effectiveness, or trustworthiness.
 
-Sponsor links and source references are maintained in `packages/domain/sponsors.ts`. Published minimums are advisory and must be rechecked with the sponsor.
+Sponsor links and source references are listed in `packages/domain/sponsors.ts`. Published minimums are advisory and must be rechecked with the sponsor.
 
 ## Publication 78 and revocations
 
@@ -32,7 +32,7 @@ pnpm evidence:import pub78 /path/to/extracted-pub78.txt --apply-local
 pnpm evidence:import revocation /path/to/extracted-revocations.txt --apply-local
 ```
 
-Use `--apply-remote` only after checking the configured target. Each dataset is staged and activated independently. A revocation remains marked for review even when a reinstatement date is present. A Publication 78 match provides supporting evidence and cannot guarantee sponsor approval. These scripts assume the operator has verified the downloaded files.
+Use `--apply-remote` only after checking the configured target. Each dataset is staged and activated independently. A revocation remains marked for review even when a reinstatement date is present. A Publication 78 match provides supporting evidence and cannot guarantee sponsor approval. Verify downloaded files against the IRS source before importing.
 
 ## Form 990 filings
 

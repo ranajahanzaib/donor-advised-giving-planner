@@ -1,7 +1,7 @@
 # Deployment
 
 1. Install dependencies with `pnpm install --frozen-lockfile`.
-2. Authenticate with Wrangler using your own Cloudflare account.
+2. Authenticate with Wrangler using a Cloudflare account.
 3. Run `pnpm exec wrangler d1 create grant-out`.
 4. Replace the placeholder database ID in `wrangler.jsonc` with the returned ID. Do not commit production identifiers.
 5. Configure AUTH_URL as the public HTTPS origin in your deployment configuration. Set AUTH_SECRET using `pnpm exec wrangler secret put AUTH_SECRET`.
@@ -9,7 +9,7 @@
 7. Import the desired snapshot with `pnpm data:import <IRS-CSV-URL> --apply-remote` or apply the generated seed SQL remotely.
 8. Run `pnpm deploy`.
 
-The hourly Cron Trigger is configured in Wrangler. Email delivery is optional. To enable it, configure a verified sending domain with Resend, set `EMAIL_FROM` to a sender on that domain, and store `RESEND_API_KEY` using `wrangler secret put`. Email-enabled deployments require account email verification. Users must opt into generic reminder emails and upload their preferences. The Worker retries delivery up to three times within the provider's idempotency window. No balances or charity preferences are included in email. Verify the deployed origin, account sign-in, workspace upload, and scheduled notification generation in your own environment.
+The hourly Cron Trigger is configured in Wrangler. Email delivery is optional. To enable it, configure a verified sending domain with Resend, set `EMAIL_FROM` to a sender on that domain, and store `RESEND_API_KEY` using `wrangler secret put`. Email-enabled deployments require account email verification. Users must opt into generic reminder emails and upload their preferences. The Worker retries delivery up to three times within the provider's idempotency window. No balances or charity preferences are included in email. Verify the deployed origin, account sign-in, workspace upload, and scheduled notification generation after deployment.
 
 ## Rollback
 
