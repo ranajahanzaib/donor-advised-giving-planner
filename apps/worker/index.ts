@@ -1,22 +1,22 @@
-import { remindersDue } from "../../packages/domain/reminders";
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { drizzle } from "drizzle-orm/d1";
+import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { secureHeaders } from "hono/secure-headers";
+import { charities, discover } from "../../packages/charity-matcher";
 import {
   evidenceStatus,
   type Evidence,
   type EvidenceKind,
   type EvidenceRecord,
 } from "../../packages/charity-matcher/evidence";
-import { openapi } from "./openapi";
-import { sponsors } from "../../packages/domain/sponsors";
-import { Hono } from "hono";
-import { secureHeaders } from "hono/secure-headers";
-import { bodyLimit } from "hono/body-limit";
-import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { drizzle } from "drizzle-orm/d1";
 import { authSchema } from "../../packages/database/schema";
-import { workspaceSchema, planSchema } from "../../packages/validation";
+import { remindersDue } from "../../packages/domain/reminders";
+import { sponsors } from "../../packages/domain/sponsors";
 import { generate, reconcile } from "../../packages/grant-engine";
-import { charities, discover } from "../../packages/charity-matcher";
+import { planSchema, workspaceSchema } from "../../packages/validation";
+import { openapi } from "./openapi";
 type Env = {
   DB: D1Database;
   ASSETS: Fetcher;
@@ -138,7 +138,11 @@ app.use("/api/*", async (c, next) => {
   await next();
 });
 
-app.all("/api/auth/*", (c) => auth(c.env).handler(c.req.raw));
+app.all("/api/auth/*", (c) => {
+  if (!c.env.AUTH_SECRET || c.env.AUTH_SECRET.length < 32 || !c.env.AUTH_URL)
+    return c.json({ error: "Authentication is not configured" }, 503);
+  return auth(c.env).handler(c.req.raw);
+});
 type CharityRow = {
   ein: string;
   name: string;
@@ -409,6 +413,8 @@ app.get("/api/v1/data-sources", (c) =>
   ]),
 );
 app.use("/api/v1/*", async (c, next) => {
+  if (!c.env.AUTH_SECRET || c.env.AUTH_SECRET.length < 32 || !c.env.AUTH_URL)
+    return c.json({ error: "Authentication is not configured" }, 503);
   const session = await auth(c.env).api.getSession({
     headers: c.req.raw.headers,
   });
