@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { workspaceSchema, planSchema } from "../../packages/validation";
+import { planSchema, workspaceSchema } from "../../packages/validation";
 const paths: Record<string, Record<string, unknown>> = {};
 const endpoints: [string, string, boolean][] = [
   ["get", "/charities", false],

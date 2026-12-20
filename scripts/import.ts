@@ -1,10 +1,14 @@
-import { createReadStream, mkdirSync, writeFileSync } from "node:fs";
-import { Readable } from "node:stream";
 import { parse } from "csv-parse";
-import { normalizeEin, causes } from "../packages/charity-matcher";
-import { randomUUID } from "node:crypto";
-import { readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import {
+  createReadStream,
+  mkdirSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
+import { Readable } from "node:stream";
+import { causes, normalizeEin } from "../packages/charity-matcher";
 const source = process.argv[2];
 if (!source) throw Error("Pass an IRS EO BMF CSV path or HTTPS URL");
 const run = randomUUID(),

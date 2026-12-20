@@ -1,9 +1,9 @@
-import { it, expect, describe } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  parseEvidenceLine,
   evidenceStatus,
+  parseEvidenceLine,
 } from "../packages/charity-matcher/evidence";
-import { remindersDue, localDay } from "../packages/domain/reminders";
+import { localDay, remindersDue } from "../packages/domain/reminders";
 import type { Grant } from "../packages/grant-engine";
 describe("IRS evidence", () => {
   it("parses both IRS pipe formats", () => {

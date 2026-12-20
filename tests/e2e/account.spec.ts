@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 test("migrate a guest workspace to an account", async ({ browser }) => {
   const base = process.env.TEST_WORKER_URL;

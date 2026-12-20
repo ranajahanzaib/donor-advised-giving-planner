@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { expect, it } from "vitest";
 import app from "../apps/worker";
 it("serves public directory with pagination", async () => {
   const r = await app.fetch(

@@ -1,7 +1,7 @@
-import { describe, it, expect } from "vitest";
 import { randomUUID } from "node:crypto";
+import { describe, expect, it } from "vitest";
 import { charities } from "../../packages/charity-matcher";
-import { generate, addMonths, type Rule } from "../../packages/grant-engine";
+import { addMonths, generate, type Rule } from "../../packages/grant-engine";
 const base = process.env.TEST_WORKER_URL;
 describe.skipIf(!base)("local Worker integration", () => {
   it("isolates accounts and reconciles a plan", async () => {

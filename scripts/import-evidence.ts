@@ -1,12 +1,12 @@
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import {
   createReadStream,
   mkdirSync,
-  writeFileSync,
   readdirSync,
+  writeFileSync,
 } from "node:fs";
 import { createInterface } from "node:readline";
-import { randomUUID } from "node:crypto";
-import { execFileSync } from "node:child_process";
 import {
   parseEvidenceLine,
   type EvidenceKind,

@@ -1,6 +1,6 @@
-import { readdirSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { createHash, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parse990 } from "../packages/data-ingestion/form990";
 const [dir, ...flags] = process.argv.slice(2);
 if (!dir)

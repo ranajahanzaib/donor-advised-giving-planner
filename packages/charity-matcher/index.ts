@@ -1,5 +1,5 @@
-import type { Evidence } from "./evidence";
 import fixture from "../data-ingestion/fixtures/ca.json";
+import type { Evidence } from "./evidence";
 export const causes: Record<string, string> = {
   A: "Arts and culture",
   B: "Education",

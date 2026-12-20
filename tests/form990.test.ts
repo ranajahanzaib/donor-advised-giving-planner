@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { expect, it } from "vitest";
 import { parse990 } from "../packages/data-ingestion/form990";
 it("extracts 990-EZ financials without assuming missing values", () => {
   const xml =

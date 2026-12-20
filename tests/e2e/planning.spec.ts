@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 test("create a balanced recurring plan and record an outcome", async ({
   page,
 }) => {

@@ -1,17 +1,17 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  allocate,
+  charities,
+  discover,
+  match,
+  normalizeEin,
+} from "../packages/charity-matcher";
+import {
   addMonths,
+  allocate,
   generate,
   reconcile,
   type Rule,
 } from "../packages/grant-engine";
-import {
-  normalizeEin,
-  match,
-  charities,
-  discover,
-} from "../packages/charity-matcher";
 const rule: Rule = {
   id: "r",
   ein: "123456789",
