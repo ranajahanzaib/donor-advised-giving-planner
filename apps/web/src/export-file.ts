@@ -1,6 +1,6 @@
-import { get } from "./state";
 import { charities } from "../../../packages/charity-matcher";
 import { money } from "../../../packages/grant-engine";
+import { get } from "./state";
 export function exportFile(
   kind: "csv" | "ics" | "json" | "print",
   ids?: string[],

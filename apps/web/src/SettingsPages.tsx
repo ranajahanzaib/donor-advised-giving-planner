@@ -1,12 +1,12 @@
-import { sponsors as sponsorDirectory } from "../../../packages/domain/sponsors";
-import React, { useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { useStore, update, reset, totals, get } from "./state";
+import React, { useState } from "react";
+import { sponsors as sponsorDirectory } from "../../../packages/domain/sponsors";
 import { cents } from "../../../packages/grant-engine";
 import { Button } from "../../../packages/ui/button";
 import { Input } from "../../../packages/ui/input";
 import { Heading } from "./Heading";
 import { exportFile } from "./export-file";
+import { get, reset, totals, update, useStore } from "./state";
 const sponsors = Object.fromEntries(
   Object.entries(sponsorDirectory).map(([name, s]) => [name, s.url]),
 );

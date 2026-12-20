@@ -3,8 +3,8 @@ import {
   AreaChart,
   CartesianGrid,
   ResponsiveContainer,
-  YAxis,
   Tooltip,
+  YAxis,
 } from "recharts";
 import { money } from "../../../packages/grant-engine";
 export default function BalanceChart({

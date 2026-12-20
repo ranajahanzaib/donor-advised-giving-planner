@@ -1,13 +1,13 @@
-import type { ReminderPreferences } from "../../../packages/domain/reminders";
 import { useSyncExternalStore } from "react";
 import { charities } from "../../../packages/charity-matcher";
+import type { ReminderPreferences } from "../../../packages/domain/reminders";
 import {
   addMonths,
   allocate,
   generate,
+  reconcile,
   type Grant,
   type Rule,
-  reconcile,
 } from "../../../packages/grant-engine";
 export interface State {
   balance: number;

@@ -1,21 +1,21 @@
-import { sponsors as sponsorDirectory } from "../../../packages/domain/sponsors";
+import { ArrowRight, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Plus, X } from "lucide-react";
-import { useStore, update, today, setRules } from "./state";
 import { charities, match } from "../../../packages/charity-matcher";
+import { sponsors as sponsorDirectory } from "../../../packages/domain/sponsors";
 import {
-  money,
-  cents,
-  allocate,
   addMonths,
-  generate,
-  Rule,
+  allocate,
+  cents,
   Frequency,
+  generate,
+  money,
+  Rule,
 } from "../../../packages/grant-engine";
 import { Button } from "../../../packages/ui/button";
 import { Input } from "../../../packages/ui/input";
 import { Heading } from "./Heading";
+import { setRules, today, update, useStore } from "./state";
 const sponsors = Object.fromEntries(
   Object.entries(sponsorDirectory).map(([name, s]) => [name, s.url]),
 );

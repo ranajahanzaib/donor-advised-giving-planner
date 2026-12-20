@@ -1,16 +1,6 @@
 import { Heading } from "./Heading";
 import { exportFile } from "./export-file";
 
-import React, { useState, Suspense, lazy } from "react";
-import { createRoot } from "react-dom/client";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Link,
-  NavLink,
-  useParams,
-} from "react-router-dom";
 import {
   QueryClient,
   QueryClientProvider,
@@ -19,41 +9,52 @@ import {
 import {
   ArrowRight,
   ArrowUpRight,
-  Leaf,
-  Sun,
-  Moon,
-  Menu,
-  LayoutDashboard,
-  Compass,
-  CalendarDays,
-  SlidersHorizontal,
-  Heart,
   Bell,
-  Settings,
   BookOpen,
-  Download,
-  Copy,
-  ExternalLink,
-  ChevronRight,
+  CalendarDays,
   ChartNoAxesCombined,
+  ChevronRight,
+  Compass,
+  Copy,
+  Download,
+  ExternalLink,
+  Heart,
+  LayoutDashboard,
+  Leaf,
+  Menu,
+  Moon,
+  Plus,
+  Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sun,
   X,
 } from "lucide-react";
-import { ShieldCheck, Plus } from "lucide-react";
-import { Illustration } from "./Illustration";
-import { useStore, update, totals, today } from "./state";
+import { motion, MotionConfig } from "motion/react";
+import React, { lazy, Suspense, useState } from "react";
+import { createRoot } from "react-dom/client";
 import {
-  charities,
+  BrowserRouter,
+  Link,
+  NavLink,
+  Route,
+  Routes,
+  useParams,
+} from "react-router-dom";
+import {
   causes,
+  charities,
   discover,
+  filterDirectory,
   match,
   type Charity,
-  filterDirectory,
 } from "../../../packages/charity-matcher";
-import { money, allocate, addMonths } from "../../../packages/grant-engine";
-import "./style.css";
+import { addMonths, allocate, money } from "../../../packages/grant-engine";
 import { Button } from "../../../packages/ui/button";
 import { Input } from "../../../packages/ui/input";
-import { motion, MotionConfig } from "motion/react";
+import { Illustration } from "./Illustration";
+import { today, totals, update, useStore } from "./state";
+import "./style.css";
 const Onboarding = lazy(() =>
   import("./PlanningPages").then((m) => ({ default: m.Onboarding })),
 );
